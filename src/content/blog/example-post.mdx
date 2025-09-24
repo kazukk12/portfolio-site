@@ -1,0 +1,164 @@
+---
+title: "Next.js 15とApp Routerで始めるモダンWeb開発"
+date: "2024-01-15"
+excerpt: "Next.js 15の新機能とApp Routerを活用したモダンなWebアプリケーション開発の手法について解説します。"
+tags: ["Next.js", "React", "TypeScript", "Web開発"]
+published: true
+---
+
+# Next.js 15とApp Routerで始めるモダンWeb開発
+
+Next.js 15がリリースされ、App Routerが正式に安定版となりました。この記事では、最新のNext.jsを使ったモダンなWebアプリケーション開発について解説します。
+
+## App Routerの主な特徴
+
+App Routerは従来のPages Routerに代わる新しいルーティングシステムです。
+
+### 1. ファイルベースルーティング
+
+```
+app/
+├── layout.tsx
+├── page.tsx
+├── about/
+│   └── page.tsx
+└── blog/
+    ├── page.tsx
+    └── [slug]/
+        └── page.tsx
+```
+
+### 2. レイアウトの階層化
+
+App Routerでは、ネストしたレイアウトを簡単に作成できます。
+
+```tsx
+// app/layout.tsx
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="ja">
+      <body>
+        <Header />
+        <main>{children}</main>
+        <Footer />
+      </body>
+    </html>
+  )
+}
+```
+
+### 3. Server Components
+
+デフォルトでServer Componentsが使用され、パフォーマンスが向上します。
+
+```tsx
+// app/blog/page.tsx
+import { getBlogPosts } from '@/lib/blog'
+
+export default async function BlogPage() {
+  const posts = await getBlogPosts()
+
+  return (
+    <div>
+      {posts.map(post => (
+        <article key={post.id}>
+          <h2>{post.title}</h2>
+          <p>{post.excerpt}</p>
+        </article>
+      ))}
+    </div>
+  )
+}
+```
+
+## TypeScriptとの統合
+
+Next.js 15では、TypeScriptのサポートがさらに強化されています。
+
+### 型安全なルーティング
+
+```tsx
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'ブログ',
+  description: '技術ブログです'
+}
+```
+
+### Dynamic Routesの型推論
+
+```tsx
+export function generateStaticParams() {
+  return [
+    { slug: 'first-post' },
+    { slug: 'second-post' },
+  ]
+}
+
+export default function Post({
+  params
+}: {
+  params: { slug: string }
+}) {
+  return <h1>Post: {params.slug}</h1>
+}
+```
+
+## パフォーマンス最適化
+
+### 1. 画像最適化
+
+```tsx
+import Image from 'next/image'
+
+export default function Hero() {
+  return (
+    <Image
+      src="/hero.jpg"
+      alt="Hero image"
+      width={800}
+      height={600}
+      priority
+    />
+  )
+}
+```
+
+### 2. フォント最適化
+
+```tsx
+import { Inter } from 'next/font/google'
+
+const inter = Inter({ subsets: ['latin'] })
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="ja">
+      <body className={inter.className}>
+        {children}
+      </body>
+    </html>
+  )
+}
+```
+
+## まとめ
+
+Next.js 15とApp Routerを使うことで、よりモダンで保守性の高いWebアプリケーションを開発できます。
+
+主なメリット：
+- パフォーマンスの向上
+- 開発者体験の改善
+- TypeScriptとの強力な統合
+- SEOとアクセシビリティの向上
+
+今後のプロジェクトでは、積極的にApp Routerを採用していくことをお勧めします。
